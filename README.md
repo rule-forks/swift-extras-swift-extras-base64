@@ -1,63 +1,53 @@
-# swift-extras-base64
+# swift-extras-swift-extras-base64
 
-[![Swift 6.2](https://img.shields.io/badge/Swift-6.2-blue.svg)](https://swift.org/download/)
-[![github-actions](https://github.com/swift-extras/swift-extras-base64/workflows/CI/badge.svg)](https://github.com/swift-extras/swift-extras-base64/actions)
-[![codecov](https://codecov.io/gh/swift-extras/swift-extras-base64/branch/main/graph/badge.svg)](https://codecov.io/gh/swift-extras/swift-extras-base64)
-![macOS](https://img.shields.io/badge/os-macOS-green.svg?style=flat)
-![tuxOS](https://img.shields.io/badge/os-tuxOS-green.svg?style=flat)
+Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
+A fork of `swift-extras/swift-extras-base64`. Not affiliated with `swift-extras`.
 
-This package provides a base64 encoder and decoder in Swift without the use of Foundation. The implementation is [RFC4648](https://tools.ietf.org/html/rfc4648) complient and is faster than the Foundation base64 implementation.
+The API of [swift-extras-base64](https://github.com/swift-extras/swift-extras-base64) 1.2.0, over rule.codes.
 
-To achieve performance the implementation uses [Chromium precomputed lookup tables](https://github.com/lemire/fastbase64/blob/master/src/chromiumbase64.c) and makes heavy use of unsafe swift API. When Swift has better support for SIMD instructions this might be an area worth exploring.
+Code that is written against swift-extras-base64 builds against this package when its manifest changes the lines below. The module is still `ExtrasBase64`.
 
-## Status
+Base64, Base64 URL and Base32 are read and written by [ietf-rfc-4648](https://github.com/rule-codes/ietf-rfc-4648), rule.codes' codec for RFC 4648. This package gives it the original's names, options and errors.
 
-- [x] support for base64 and base64url 
-- [x] faster than Foundation
-- [x] padding can be omitted
-- [ ] decoding can ignore line breaks
-- [ ] encoding can insert line breaks
+```swift
+// swift-extras-base64's package
+.package(url: "https://github.com/swift-extras/swift-extras-base64.git", from: "1.2.0")
+.product(name: "ExtrasBase64", package: "swift-extras-base64")
 
-A former implementation of this package [is used in `swift-nio`'s websocket implementation](https://github.com/apple/swift-nio/blob/main/Sources/NIOWebSocket/Base64.swift).
-
-## Performance
-
-Super [simple performance test](https://github.com/swift-extras/swift-extras-base64/blob/main/Sources/PerformanceTest/main.swift) 
-to ensure speediness of this implementation. Encoding and decoding 1m times the base64 string:
-
-```
-AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==
+// This fork
+.package(url: "https://github.com/rule-forks/swift-extras-swift-extras-base64", branch: "main")
+.product(name: "ExtrasBase64", package: "swift-extras-swift-extras-base64")
 ```
 
-Tests were run on a MacBook Pro (16-inch, late 2019). Processor: 2.4 GHz 8-Core Intel Core i9.
+On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
 
-#### macOS - swift 5.3
+```swift
+platforms: [.macOS("27.0"), .iOS("27.0")]
+```
 
-|  | Encoding | Decoding |
-|:--|:--|:--|
-| Foundation   | 2.08s | 2.15s |
-| swift-extras-base64 | 0.66s | 0.54s |
-| Speedup | 3x | 4x |
+SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it.
 
-#### Linux - swift 5.3
+Where another dependency still takes the original, the root package also sets a mirror, with the original's URL exactly as that dependency writes it, `.git` included:
 
-|  | Encoding | Decoding |
-|:--|:--|:--|
-| Foundation   | 1.01s | 5.5s |
-| swift-extras-base64 | 0.27s | 0.41s |
-| Speedup | 3x | **~10x** |
+```sh
+swift package config set-mirror --original https://github.com/swift-extras/swift-extras-base64.git --mirror https://github.com/rule-forks/swift-extras-swift-extras-base64
+```
 
-## Literature for a faster algorithm
+Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. No rule.codes package depends on this one.
 
-I would really like to speed up this project further to be way faster than it is today. Some food for thought of how this could be tackled can be found here:
+The original reads some texts that RFC 4648 does not allow. This fork refuses them. `rule codes fork input` gives both packages the same input, made from a seed by `Tests/Same Input`, and finds the differences listed below and no other.
 
-- [Wojciech Muła, Daniel Lemire: Faster Base64 Encoding and Decoding using AVX2 Instructions](https://arxiv.org/pdf/1704.00605.pdf).
-- [Daniel Lemire's blog - Ridiculously fast base64 encoding and decoding](https://lemire.me/blog/2018/01/17/ridiculously-fast-base64-encoding-and-decoding/)
-- [Swift SIMD support](https://github.com/apple/swift-evolution/blob/master/proposals/0229-simd.md)
+## What differs from swift-extras-base64 1.2.0
 
-## Alternatives
+- input `a character after padding`: refused here, as in `AA=A` with `omitPaddingCharacter` or without it. The original reads it as two bytes, one of which the text does not hold.
+- input `padding cut short`: with `omitPaddingCharacter`, a text such as `AB=` is refused here. The original reads it.
+- input `white space or a plus sign in Base32`: refused here without `allowNullCharacters`. The original passes over them in the last group of 8 characters only. With the option both pass over them up to the padding.
+- input `padding that completes no group`: Base32 text such as `MY=`, `MY=======` or `=` is refused here. The original reads it.
+- input `a length no encoder writes`: Base32 text whose last group holds 1, 3 or 6 characters, such as `M`, is refused here. The original drops the bits that are left.
+- input `another message`: where both refuse a Base64 text, `invalidCharacter` names here the byte that is not allowed. The original names the first byte of its group of 4.
+- test `ExtrasBase64Tests.Base32Tests.base32DecodingArrayOfNulls()`: it reads 17 characters, a length that RFC 4648 does not produce (the last case above).
 
-As of today (2019-12-10), the author is aware of only one alternative that offers merely encoding.
+## License
 
-- [SwiftyBase64](https://github.com/drichardson/SwiftyBase64)
+This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The API names, tests and benchmarks come from swift-extras-base64, under the Apache License 2.0 in `LICENSE-APACHE`, with its notices in `NOTICE`. The files in `Sources` were changed: the original's codec is not in them.
