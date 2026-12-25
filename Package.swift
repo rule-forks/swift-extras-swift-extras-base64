@@ -16,6 +16,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
+        .package(url: "https://github.com/rule-codes/binary", branch: "main", traits: ["Base"]),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
@@ -25,6 +26,7 @@ let package = Package(
             name: "ExtrasBase64",
             dependencies: [
                 .product(name: "ASCII Code", package: "ascii"),
+                .product(name: "Binary", package: "binary"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),

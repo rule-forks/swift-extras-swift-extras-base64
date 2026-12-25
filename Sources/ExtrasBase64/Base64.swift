@@ -7,6 +7,7 @@
 //
 
 public import ASCII_Code
+internal import Binary
 public import Byte
 public import Cardinal
 public import IETF_RFC_4648
