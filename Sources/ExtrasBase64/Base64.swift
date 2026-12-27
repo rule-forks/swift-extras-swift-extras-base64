@@ -6,7 +6,7 @@
 //  Changed by rule.codes: the codec is that of ietf-rfc-4648.
 //
 
-public import ASCII_Code
+public import ASCII
 internal import Binary
 public import Byte
 public import Cardinal
@@ -14,7 +14,7 @@ public import IETF_RFC_4648
 
 extension String {
     @inlinable
-    public init(base64Encoding bytes: some Collection<UInt8>, options: Base64.EncodingOptions = []) {
+    public init(base64Encoding bytes: some Swift.Collection<UInt8>, options: Base64.EncodingOptions = []) {
         self = Base64.encodeToString(bytes: bytes, options: options)
     }
 
@@ -41,6 +41,9 @@ extension Base64 {
             encoding: Cardinal(UInt(count)),
             padding: options.contains(.omitPaddingCharacter) ? .omitted : .included
         )
+        guard let length else {
+            preconditionFailure("No number holds the encoded length")
+        }
         return Int(bitPattern: length)
     }
 
@@ -91,10 +94,14 @@ extension Base64 {
         return unsafe input.withMemoryRebound(to: Byte.self) { bytes in
             unsafe output.withMemoryRebound(to: ASCII.Code.self) { codes in
                 var written = unsafe OutputSpan(buffer: codes, initializedCount: 0)
-                if url {
-                    unsafe IETF.RFC.`4648`.Base64.URL.encode(bytes.span, into: &written, padding: padding)
-                } else {
-                    unsafe IETF.RFC.`4648`.Base64.encode(bytes.span, into: &written, padding: padding)
+                do {
+                    if url {
+                        try unsafe IETF.RFC.`4648`.Base64.URL.encode(bytes.span, into: &written, padding: padding)
+                    } else {
+                        try unsafe IETF.RFC.`4648`.Base64.encode(bytes.span, into: &written, padding: padding)
+                    }
+                } catch {
+                    preconditionFailure("The output holds the encoded length, as checked above")
                 }
                 return unsafe written.finalize(for: codes)
             }
@@ -219,6 +226,7 @@ extension Base64 {
             switch error {
             case .character(let byte, at: _): throw DecodingError.invalidCharacter(byte.bitPattern)
             case .length: throw DecodingError.invalidLength
+            case .full: preconditionFailure("The output holds the decoded length, as checked above")
             }
         }
     }

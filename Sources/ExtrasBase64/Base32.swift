@@ -6,14 +6,15 @@
 //  Changed by rule.codes: the codec is that of ietf-rfc-4648.
 //
 
-public import ASCII_Code
+public import ASCII
+internal import Binary
 public import Byte
 public import Cardinal
 public import IETF_RFC_4648
 
 extension String {
     @inlinable
-    public init(base32Encoding bytes: some Collection<UInt8>, options: Base32.EncodingOptions = []) {
+    public init(base32Encoding bytes: some Swift.Collection<UInt8>, options: Base32.EncodingOptions = []) {
         self = Base32.encodeToString(bytes: bytes, options: options)
     }
 
@@ -61,11 +62,14 @@ public enum Base32 {
             encoding: Cardinal(UInt(count)),
             padding: options.contains(.omitPaddingCharacter) ? .omitted : .included
         )
+        guard let length else {
+            preconditionFailure("No number holds the encoded length")
+        }
         return Int(bitPattern: length)
     }
 
     @inlinable
-    public static func encodeToBytes(bytes: some Collection<UInt8>, options: EncodingOptions = []) -> [UInt8] {
+    public static func encodeToBytes(bytes: some Swift.Collection<UInt8>, options: EncodingOptions = []) -> [UInt8] {
         let capacity = encodedLength(bytesCount: bytes.count, options: options)
 
         let result = bytes.withContiguousStorageIfAvailable { input in
@@ -81,7 +85,7 @@ public enum Base32 {
     }
 
     @inlinable
-    public static func encodeToString(bytes: some Collection<UInt8>, options: EncodingOptions = []) -> String {
+    public static func encodeToString(bytes: some Swift.Collection<UInt8>, options: EncodingOptions = []) -> String {
         let capacity = encodedLength(bytesCount: bytes.count, options: options)
 
         let result = bytes.withContiguousStorageIfAvailable { input in
@@ -116,7 +120,7 @@ public enum Base32 {
     }
 
     @inlinable
-    public static func decode(bytes: some Collection<UInt8>, options: DecodingOptions = []) throws -> [UInt8] {
+    public static func decode(bytes: some Swift.Collection<UInt8>, options: DecodingOptions = []) throws -> [UInt8] {
         let decoded = try bytes.withContiguousStorageIfAvailable { input -> [UInt8] in
             try unsafe Self._bytes(from: input, options: options)
         }
@@ -153,7 +157,11 @@ extension Base32 {
         return unsafe input.withMemoryRebound(to: Byte.self) { bytes in
             unsafe output.withMemoryRebound(to: ASCII.Code.self) { codes in
                 var written = unsafe OutputSpan(buffer: codes, initializedCount: 0)
-                unsafe IETF.RFC.`4648`.Base32.encode(bytes.span, into: &written, padding: padding)
+                do {
+                    try unsafe IETF.RFC.`4648`.Base32.encode(bytes.span, into: &written, padding: padding)
+                } catch {
+                    preconditionFailure("The output holds the encoded length, as checked above")
+                }
                 return unsafe written.finalize(for: codes)
             }
         }
@@ -206,6 +214,9 @@ extension Base32 {
                 }
             }
         } catch {
+            if case .full = error {
+                preconditionFailure("The output must hold the decoded bytes")
+            }
             throw DecodingError.invalidCharacter
         }
     }

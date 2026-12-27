@@ -25,7 +25,7 @@ let package = Package(
         .target(
             name: "ExtrasBase64",
             dependencies: [
-                .product(name: "ASCII Code", package: "ascii"),
+                .product(name: "ASCII", package: "ascii"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
