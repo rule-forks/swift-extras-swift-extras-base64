@@ -1,8 +1,8 @@
 # swift-extras-swift-extras-base64
 
-Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
+A fork of [swift-extras/swift-extras-base64](https://github.com/swift-extras/swift-extras-base64) 1.2.0: its API over rule.codes' packages. Not affiliated with swift-extras.
 
-A fork of `swift-extras/swift-extras-base64`. Not affiliated with `swift-extras`.
+The original is the work of swift-extras, under the Apache 2.0 licence, and is available at the link above. Its code in this fork keeps that licence and its notice (`LICENSE-APACHE` and `NOTICE`). rule.codes' own code is under the AGPL 3.0 only, so the package as a whole is under the AGPL 3.0 (`LICENSE`), or under the [commercial licence](https://rule.codes/licence), which is not on sale yet.
 
 The API of [swift-extras-base64](https://github.com/swift-extras/swift-extras-base64) 1.2.0, over rule.codes.
 
@@ -50,6 +50,11 @@ The original reads some texts that RFC 4648 does not allow. This fork refuses th
 - input `another message`: where both refuse a Base64 text, `invalidCharacter` names here the byte that is not allowed. The original names the first byte of its group of 4.
 - test `ExtrasBase64Tests.Base32Tests.base32DecodingArrayOfNulls()`: it reads 17 characters, a length that RFC 4648 does not produce (the last case above).
 
+## Notice
+
+The API names, tests and benchmarks come from swift-extras-base64, under the Apache License 2.0 in `LICENSE-APACHE`, with its notices in `NOTICE`. The files in `Sources` were changed: the original's codec is not in them.
+
 ## License
 
-This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The API names, tests and benchmarks come from swift-extras-base64, under the Apache License 2.0 in `LICENSE-APACHE`, with its notices in `NOTICE`. The files in `Sources` were changed: the original's codec is not in them.
+- rule.codes' own code: the AGPL 3.0 only (`LICENSE`), or the [commercial licence](https://rule.codes/licence), which is not on sale yet.
+- The original's code: the Apache 2.0 licence (`LICENSE-APACHE` and `NOTICE`).
