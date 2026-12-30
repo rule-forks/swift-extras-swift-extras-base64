@@ -136,7 +136,8 @@ public enum Base32 {
         guard input.count > 0 else {
             return []
         }
-        return try unsafe [UInt8](unsafeUninitializedCapacity: decodedLength(bytesCount: input.count)) { output, length in
+        let capacity = Int(bitPattern: IETF.RFC.`4648`.Base32.capacity(decoding: Cardinal(UInt(input.count))))
+        return try unsafe [UInt8](unsafeUninitializedCapacity: capacity) { output, length in
             length = try unsafe Self._decode(from: input, into: output, options: options)
         }
     }
